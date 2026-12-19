@@ -1,0 +1,25 @@
+# IDE
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 环境与密钥
+.env
+.env.*
+!.env.example
+
+# 运行时产物
+storage/
+logs/
+chroma_db/
+md5.txt
+checkpoints.sqlite*
+
+# 系统文件
+.DS_Store
+Thumbs.db

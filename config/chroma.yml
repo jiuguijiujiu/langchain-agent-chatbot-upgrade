@@ -1,0 +1,9 @@
+md5_path: storage/md5.txt
+collection_name: agent
+persist_directory: storage/chroma_db
+k: 3
+data_path: data
+allow_knowledge_file_type: ["txt", "pdf"]
+chunk_size: 200
+chunk_overlap: 20
+separators: ["\n\n", "\n", ".", "!", "?", "。", "！", "？", " ", ""]

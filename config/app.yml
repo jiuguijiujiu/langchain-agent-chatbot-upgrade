@@ -1,0 +1,2 @@
+# 知识上传页允许的文件类型
+upload_file_type: ["txt"]

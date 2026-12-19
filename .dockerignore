@@ -1,0 +1,14 @@
+.git
+.gitignore
+.idea
+.vscode
+__pycache__
+*.pyc
+.env
+.env.*
+logs
+storage
+chroma_db
+md5.txt
+checkpoints.sqlite*
+可优化.md
