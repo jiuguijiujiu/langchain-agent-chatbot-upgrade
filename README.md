@@ -13,6 +13,12 @@
 - **会话持久化**：基于 LangGraph `SqliteSaver`，按前端传入的 `thread_id` 隔离会话，服务重启后历史不丢失；前端提供“新对话”按钮。
 - **真 Token 流式输出**：`ChatTongyi(streaming=True)` + `stream_mode="messages"`，FastAPI 通过 SSE 将 token 实时推送给前端。
 - **服务化架构**：FastAPI 暴露 `/api/agent/chat`，Streamlit 仅作为调用方，前后端解耦。
+- **容器化部署**：提供 Dockerfile 与 docker-compose 编排，API 与前端分容器运行，运行数据挂载到宿主机 `storage/`。
+
+## 演示
+
+- 在线演示：按需开启（面试或需要查看时联系作者获取访问地址）。
+- 本地演示：按下方「快速开始」启动后访问 `http://localhost:8501`。
 
 ## 架构
 
@@ -60,12 +66,18 @@ Agent_project/
 │   ├── md5.txt                 # 已入库文件/文本 MD5
 │   ├── checkpoints.sqlite      # 会话状态
 │   └── logs/                   # 日志
-└── requirements.txt
+├── Dockerfile                  # API 镜像构建
+├── docker-compose.yml          # api + ui 服务编排
+├── .dockerignore
+├── requirements.txt
+└── README.md
 ```
 
 ## 快速开始
 
-### 1. 环境准备
+### 方式一：本地运行
+
+#### 1. 环境准备
 
 - Python 3.10+
 - 设置 DashScope API Key 环境变量：
@@ -74,13 +86,13 @@ Agent_project/
 $env:DASHSCOPE_API_KEY = "你的 API Key"
 ```
 
-### 2. 安装依赖
+#### 2. 安装依赖
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 3. 初始化知识库（首次或数据变更后）
+#### 3. 初始化知识库（首次或数据变更后）
 
 ```powershell
 python -m rag.knowledge_base
@@ -88,7 +100,7 @@ python -m rag.knowledge_base
 
 该命令会扫描 `data/` 下的 txt/pdf 文档，切分后写入 `storage/chroma_db`，并将文件 MD5 记录到 `storage/md5.txt`。
 
-### 4. 启动后端
+#### 4. 启动后端
 
 ```powershell
 uvicorn main:app --host 0.0.0.0 --port 8000
@@ -96,7 +108,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 
 接口文档：`http://127.0.0.1:8000/docs`
 
-### 5. 启动前端
+#### 5. 启动前端
 
 ```powershell
 streamlit run qa_app.py
@@ -113,6 +125,44 @@ $env:API_URL = "http://127.0.0.1:8000/api/agent/chat"
 ```powershell
 streamlit run upload_file_app.py
 ```
+
+### 方式二：Docker Compose 启动
+
+需要本机安装 Docker Desktop 并确保 Docker 引擎已启动。
+
+1. 在项目根目录创建 `.env`（已在 `.gitignore` 中，不会提交）：
+
+```env
+DASHSCOPE_API_KEY=你的 API Key
+```
+
+2. 构建并启动 `api` 与 `ui` 两个服务：
+
+```powershell
+docker compose up -d --build
+```
+
+3. 首次启动且 `storage/` 为空时，初始化知识库：
+
+```powershell
+docker compose run --rm api python -m rag.knowledge_base
+```
+
+4. 访问：
+
+- 前端：`http://localhost:8501`
+- API 文档：`http://localhost:8000/docs`
+
+常用命令：
+
+```powershell
+docker compose ps              # 查看服务状态
+docker compose logs -f         # 查看日志
+docker compose down            # 停止并移除容器
+docker compose up -d --build   # 代码变更后重新构建启动
+```
+
+说明：`api` 容器挂载 `./storage:/app/storage`，Chroma、会话 sqlite、日志等运行数据保存在宿主机；`ui` 容器通过 Docker 内部网络 `http://api:8000` 调用后端，不直接访问向量库。
 
 ## API 说明
 
